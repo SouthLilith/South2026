@@ -1,5 +1,13 @@
 # South2026
-Code accompanying the South et al. 2026 manuscript
+Code and files accompanying the South et al. 2026 manuscript
+
+## Sequence metadata
+
+  tableS1.csv \
+  Metadata for microsporidian SSU sequences
+
+  tableS2.csv \
+  Metadata for mikrocytid SSU sequences
 
 ## R Markdown documents containing scripts
 
