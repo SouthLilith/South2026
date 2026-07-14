@@ -1,6 +1,14 @@
 # South2026
 Code and files accompanying the South et al. 2026 manuscript
 
+## Sequence .fasta files
+
+  mic_seqs.fasta \
+  Microsporidia and Rozella outgroup sequences
+
+  mik_seqs.fasta \
+  Mikrocytid and outgroup sequences
+
 ## Sequence metadata
 
   tableS1.csv \
