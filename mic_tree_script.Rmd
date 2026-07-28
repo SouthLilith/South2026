@@ -46,8 +46,7 @@ raxml
 3. vizualize raxml with ggtree
 ```{r}
 tree1 <- ggtree(raxml) 
-
- tree1
+tree1
 ```
 
 4. Rename tips with taxonomic information 
@@ -55,11 +54,8 @@ tree1 <- ggtree(raxml)
 # First I need to extract the accession numbers that are actually in the tree from the table of all pr2 accession numbers (and outgroups)
 
 og_lb <- get.tree(raxml)$tip.label
-
 all_pr2_labels <- read.table("annotation 2026June02.txt", header = TRUE, sep = "\t")
-
 og_lb_with_tax <- subset(all_pr2_labels, og_tip_lab %in% og_lb)
-
 View(og_lb_with_tax)
 ```
 
@@ -76,7 +72,6 @@ ogMetaTable <- read_excel("finished_propagated_taxonomy_metadata_unchanged.xlsx"
 merged_lb <- merge(og_lb_with_tax, ogMetaTable[, c("pr2_accession", "gb_definition")], 
                    by = "pr2_accession", 
                    all.x = TRUE)
-
 write.csv(merged_lb, "merged_lb.csv", row.names = FALSE)
 
 ```
@@ -298,11 +293,9 @@ clade.tree <- order.tree +
               size = 1.5,
               stroke = 0.2) +
   theme_tree()
-
-
 clade.tree
-
 ```
+
 ```{r}
 ggsave("clade_tree.svg", 
        clade.tree,
