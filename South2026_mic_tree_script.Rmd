@@ -1,0 +1,567 @@
+---
+title: "PR2 Tree"
+author: "Lilith South"
+date: "2024-10-09"
+output: html_document
+---
+
+# This R Markdown includes code chunks for visualizing Microsporidia PR2 trees
+From Corey Holt https://github.com/coreyholt/ggbeginners/blob/main/ggbeginners_phylogeneticTrees.R
+```{r, setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_knit$set(root.dir = 'C:/Users/south/OneDrive - UBC (1)/manuscripts/pr2/revisions/mic_trees') 
+```
+
+1. load required libraries     
+```{r}
+library(tidyverse)
+library(ape) # for tree manipulation
+library(dplyr) # for data manipulation
+library(ggtree)
+library(tidytree)
+library(ggnewscale) # allow for multiple scale_fills
+library(gginnards) # to move layers
+library(treeio)
+library(writexl)
+library(readr)
+library(ggplot2)
+library(svglite) # used with ggsave for better exporting of svg files
+library(ggrepel) # prevents overlapping of text
+library(rainbow)
+library(phyloseq)
+library(phylotools)
+library(stringr)
+library(ggtext) 
+library(wacolors) # colorblind friendly pallet 
+library(readxl) # for importing excel files
+library(purrr) # to reduce for ggtree
+```
+
+2. Read in tree file
+```{r}
+#rooted tree
+raxml <- read.raxml("einsi_filt_trim_RAxML_bipartitionsBranchLabels.tre")
+
+raxml
+```
+
+4. Rename tips with taxonomic information 
+```{r}
+# First I need to extract the accession numbers that are actually in the tree from the table of all pr2 accession numbers (and outgroups)
+og_lb <- get.tree(raxml)$tip.label
+
+all_pr2_labels <- read.table("annotationDec07_2026.txt", header = TRUE, sep = "\t")
+
+og_lb_with_tax <- subset(all_pr2_labels, old_label %in% og_lb)
+```
+
+Rename the tips in the actual tree file
+```{r}
+# using new_lb, substitute label for the matching new_lb
+# use setdiff() if there is an error to find the missing tips 
+new_lb_tree <- rename_taxa(raxml, og_lb_with_tax, key = old_label, value = New_tip_label)
+```
+
+# Provide descriptive labels for when taxa do not have species names
+I already ran and edited this in the file listed below, so I will open and provide new annotations where needed and re-save in the working directory 
+```{r}
+# I will place the original gb_definition in another column, and change the new label to the definition for taxa that end in "sp.". I'll then need to curate the names
+
+og_lb_with_tax <- og_lb_with_tax %>%
+  rename(pr2_accession = old_label)
+
+ogMetaTable <- read_excel("C:/Users/south/OneDrive - UBC (1)/Sequences/pr2_workshop/finished_propagated_taxonomy_metadata_unchanged.xlsx")
+
+merged_lb <- merge(og_lb_with_tax, ogMetaTable[, c("pr2_accession", "gb_definition")], 
+                   by = "pr2_accession", 
+                   all.x = TRUE)
+
+write.csv(merged_lb, "C:/Users/south/OneDrive - UBC (1)/Sequences/pr2_workshop/merged_lb.csv", row.names = FALSE)
+```
+
+Add phylogenetic annotation
+  - run for loop to get MRCA for each order
+  - https://www.earlham.ac.uk/articles/plotting-phylogenetic-trees-r-alternating-clade-highlights
+  
+  *Order*
+```{r}
+new_phylo <- new_lb_tree@phylo
+
+# make dataframe for order nodes
+orders.df <- data.frame(
+  order=unique(na.omit(og_lb_with_tax$order)),
+  node=NA)
+
+# find the most common recent ancestor for each order
+for(i in 1:length(orders.df$order)) {
+  tips <- og_lb_with_tax$New_tip_label[og_lb_with_tax$order == orders.df$order[i] & !is.na(og_lb_with_tax$order)]
+  tips <- intersect(tips, new_phylo$tip.label)
+  if (length(tips) > 1) {
+    orders.df$node[i] <- getMRCA(new_phylo, tips)
+  } else if (length(tips) == 1) {
+    orders.df$node[i] <- match(tips, new_phylo$tip.label)
+  } else {
+    orders.df$node[i] <- NA
+  }
+}
+
+# filter out unwanted rows Fungi_XX and Eumicrosporea_X
+orders.df <- orders.df %>% filter(!order %in% c("Fungi_XX", "Eumicrosporea_X", "outgroup", "Chytridiopsida", NA))
+```
+
+  *Family*
+```{r}
+### Do the same for family (but with lines)
+family.df <- data.frame(
+  family=unique(na.omit(og_lb_with_tax$family)),
+  node=NA)
+
+# find the most common recent ancestor for each family
+for(i in 1:length(family.df$family)) {
+  tips <- og_lb_with_tax$New_tip_label[og_lb_with_tax$family == family.df$family[i] & !is.na(og_lb_with_tax$family)]
+  tips <- intersect(tips, new_phylo$tip.label)
+  if (length(tips) > 1) {
+    family.df$node[i] <- getMRCA(new_phylo, tips)
+  } else if (length(tips) == 1) {
+    family.df$node[i] <- match(tips, new_phylo$tip.label)
+  } else {
+    family.df$node[i] <- NA
+  }
+}
+
+# filter out unwanted rows 
+family.df <- family.df %>% filter(!family %in% c("Fungi_XXX", "Eumicrosporea_XX", "Ovavesiculida_X", "Neopereziida_X", "Morellosporales_X", "Enterocytozoonida_X", "Eumicrosporea_XX", "Glugeida_X", "Nosematida_X", "Amblyosporida_X", "Paramicrosporidiales_X", "Areosporida_X", "Metchnikovellida_X", "Astathelohaniida_X", "Lax_X", "Paramicrosporidiaceae", "Chytridiopsidae", "Hepatosporidae", "outgroup", "Enterocytozoonidae ", "Neoperezidae", "Heterovesiculidae", "Myosporidae"))
+```
+
+
+Define order of the orders
+```{r}
+orders <- c("Enterocytozoonida", "Nosematida", "Glugeida", "Amblyosporida", "Neopereziida", "Caudosporida", "Astathelohaniida", "Ovavesiculida", "Areosporida", "Metchnikovellida", "Nucleophagales", "Paramicrosporidiales", "Morellosporales")
+
+orders.df <- orders.df %>% mutate(order = factor(order, levels = orders))
+
+# and specify colors 
+colors_vec <- c("Enterocytozoonida"= "#44AA99", 
+                "Nosematida"= "#CC6677", 
+                "Glugeida"= "#228833", 
+                "Amblyosporida"= "#1170AA", 
+                "Neopereziida"= "#EE8866", 
+                "Caudosporida"= "#88CCEE", 
+                "Ovavesiculida"= "#EF67EB", 
+                "Areosporida" = "purple",
+                "Metchnikovellida"= "#00BD5C", 
+                "Nucleophagales"= "#882255", 
+                "Paramicrosporidiales"= "#5A5A5A", 
+                "Morellosporales"= "#DDCC77", 
+                "Astathelohaniida"= "#999933")
+
+orders.df <- orders.df %>%
+  mutate(order = factor(order, levels = names(colors_vec)),
+         hilight_colors  = colors_vec[as.character(order)])
+```
+
+Add highlights for taxonomic order
+```{r}
+order.treea <- ggtree(new_lb_tree)
+
+order.tree <- order.treea +
+  geom_hilight(data = orders.df,
+               aes(node=node, fill=order),
+               alpha=.5,
+               show.legend=TRUE) +
+  scale_fill_manual(values = colors_vec) +
+  labs(fill = "Taxonomic Order") +
+  geom_tree(linewidth=0.2) +
+  theme(legend.key.size = unit(.3,"cm"),
+        legend.position = "bottom") + 
+  geom_cladelab(data=family.df,
+                mapping=aes(node=node, label=family),
+                fontsize = 2,
+                align = TRUE, 
+                horizontal=TRUE,
+                angle=0) + new_scale_fill() +
+  geom_point2(aes(subset = !isTip & bootstrap == 100),
+              shape = 21,
+              fill = "black",
+              size = 1.5,
+              stroke = 0.2) +
+  geom_point2(aes(subset = !isTip & bootstrap >= 80 & bootstrap < 100),
+              shape = 21,
+              fill = "grey",
+              size = 1.5,
+              stroke = 0.2)
+order.tree 
+```
+
+For collapsing family, have the family triangles be in the same color as the orders, but opaque 
+```{r}
+# and specify colors 
+colors_vec.fam <- c("Enterocytozoonidae"= "#44AA99", 
+                "Mrazekiidae"= "#44AA99",
+                "Orthosomella-like"= "#44AA99",
+                "Enterocytospora-like"= "#44AA99",
+                "Nosematidae"= "#CC6677", 
+                "Encephalitozoonidae"= "#CC6677",
+                "Spragueidae"= "#228833",
+                "Glugeidae"= "#228833",
+                "Thelohaniidae" = "#228833",
+                "Pleistophoridae_2"= "#228833",
+                "Pleistophoridae_1"= "#228833",
+                "Tuzetidae"= "#228833",
+                "Perezidae"= "#228833",
+                "Unikaryonidae"= "#228833",
+                "Facilisporidae"= "#228833",
+                "Amblyosporidae"= "#1170AA", 
+                "Parathelohania-like"= "#1170AA",
+                "Gurleyidae"= "#1170AA",
+                "Paranosema-like"= "#EE8866", 
+                "Tubulinosematidae"= "#EE8866",
+                # "Neoperezidae"= "#EE8866", this family shows paraphyletic in my tree
+                "Caudosporidae"= "#88CCEE", 
+                "Ovavesiculida"= "#EF67EB", 
+                "Areosporida" = "purple",
+                "Metchnikovellidae"= "#00BD5C", 
+                "Amphiacanthidae"= "#00BD5C",
+                "Nucleophagaceae"= "#882255", 
+                "Paramicrosporidiales"= "#5A5A5A", 
+                "Mitosporidiaceae"= "#DDCC77",
+                "Morellosporaceae"= "#DDCC77",
+                "Astathelohaniidae"= "#999933",
+                "MIC01"="white",
+                "Laz_VII"="white",
+                "MIC03"="white",
+                "MIC02"="white",
+                "Laz_V"="white",
+                "LMK-11"="white",
+                "LKM-46"="white",
+                "Laz_VIII"="white",
+                "Laz_IV"="white",
+                "Laz_VI"="white",
+                "MIC04"="white",
+                "Laz_IX"="white",
+                "WIM27"="white")
+
+family.df <- family.df %>%
+  mutate(family = factor(family, levels = names(colors_vec.fam)),
+         hilight_colors  = colors_vec.fam[as.character(family)])
+```
+
+Try scaling the collapsed clades down:
+Initial vizualization of tree
+```{r}
+# vizualize raxml with ggtree
+tree1 <- ggtree(new_lb_tree) 
+ tree1
+```
+
+```{r}
+family.df$family <- as.character(family.df$family)
+
+scale.tree <- 
+  purrr::reduce(family.df$node,
+    \(x,y) scaleClade(x, node=y, scale=0.1),
+    .init = tree1
+)
+scale.tree
+```
+
+Add bootstrap values
+```{r}
+boot.tree <- scale.tree +
+  geom_point2(aes(subset = !isTip & bootstrap == 100),
+              shape = 21,
+              fill = "black",
+              size = 1.2,
+              stroke = 0.2) +
+  geom_point2(aes(subset = !isTip & bootstrap >= 80 & bootstrap < 100),
+              shape = 21,
+              fill = "grey",
+              size = 1.2,
+              stroke = 0.2) 
+boot.tree
+```
+
+Tree with collapsed nodes for family and highlights for order https://luisdva.github.io/rstats/reduce-tree/
+```{r}
+family.tree <- 
+  purrr::reduce2(
+    family.df$node,
+    family.df$hilight_colors,
+    \(x,y,z) collapse(x,y, mode = 'mixed', fill = z, color='black', size=0.1),
+    .init = boot.tree
+)
+family.tree
+```
+
+put in the family labels and order nodes
+```{r}
+order.tree <- family.tree + 
+  geom_tiplab(size = 1) +
+   geom_treescale() +
+  geom_hilight(data = orders.df,
+               aes(node=node, fill=order),
+               alpha=.5,
+               show.legend=TRUE) +
+  scale_fill_manual(values = colors_vec) +
+  labs(fill = "Taxonomic Order") +
+  geom_tree(linewidth=0.2) +
+  theme(legend.key.size = unit(.3,"cm"),
+        legend.position = "bottom") + 
+  geom_cladelab(data=family.df,
+                mapping=aes(node=node, label=family),
+                fontsize = 2,
+                align = TRUE, 
+                horizontal=TRUE,
+                angle=0) 
+order.tree 
+```
+
+Save SVG for full tile
+```{r}
+ggsave("collapse_tree_v2.svg", 
+       order.tree)
+```
+
+# Make supplemental full tree 
+tree with all tip labels
+```{r}
+full.mic.tree <- tree1 +
+  geom_tiplab(size = 2) +
+  geom_tree(size = .25) +
+  geom_treescale() +
+  geom_hilight(data = orders.df,
+               aes(node=node, fill=order),
+               alpha=.5,
+               show.legend=TRUE) +
+  scale_fill_manual(values = colors_vec) +
+  labs(fill = "Taxonomic Order") +
+  geom_cladelab(data=family.df,
+                mapping=aes(node=node, label=family),
+                fontsize = 2,
+                align = TRUE, 
+                horizontal=TRUE,
+                angle=0) + 
+  new_scale_fill() +
+  geom_point2(aes(subset = !isTip & bootstrap == 100),
+              shape = 21,
+              fill = "black",
+              size = 1.5,
+              stroke = 0.2) +
+  geom_point2(aes(subset = !isTip & bootstrap >= 80 & bootstrap < 100),
+              shape = 21,
+              fill = "grey",
+              size = 1.5,
+              stroke = 0.2) 
+
+  ## Theme
+  theme_tree()
+  
+full.mic.tree
+```
+
+Save SVG for further editing
+```{r}
+ggsave("MicSupTree_v2.svg",
+       full.mic.tree)
+```
+
+
+## Circular tree layout without tip labels and with metadata
+# Add metadata
+```{r}
+metaData <- read_csv("C:/Users/south/OneDrive - UBC (1)/manuscripts/pr2/revisions/metadata/metadata_w_host_cat_annotated.csv")
+
+metaData[metaData == ""] <- NA
+
+#Subset metadata to match the tip labels in the tree
+## Since the tree file already has changed tip labels, let's merge the metadata table with the taxonomy table to import the new tip labels
+
+# Rename the header in og_lb_with_tax again
+og_lb_with_tax <- og_lb_with_tax %>%
+  rename(old_label = pr2_accession)
+
+meta_w_lab <- merge(metaData, og_lb_with_tax[, c("old_label", "New_tip_label")], 
+                   by = "old_label", 
+                   all.x = TRUE)
+
+
+meta_w_lab_sub <- meta_w_lab[meta_w_lab$New_tip_label %in% new_lb_tree@phylo[["tip.label"]], ]
+
+metaData_lab_sub <- meta_w_lab_sub[match(new_lb_tree@phylo[["tip.label"]], meta_w_lab_sub$New_tip_label), ]
+
+rownames(metaData_lab_sub) <- new_lb_tree@phylo[["tip.label"]]
+
+metaData_select <- metaData_lab_sub %>%
+  dplyr::select(pr2_sample_type, environment_type, host_category, annotation_note)
+
+metaData_select <- metaData_select %>% 
+  mutate(environment_type = tolower(environment_type))
+```
+
+Plot the tree
+```{r}
+fan.tree1 <- ggtree(new_lb_tree, branch.length = 'none', layout = "fan", open.angle = 5, size = .1)
+fan.tree1
+```
+
+Add highlights for orders
+```{r}
+order.tree <- fan.tree1 +
+  geom_hilight(data = orders.df,
+               aes(node=node, fill=order),
+               alpha=1,
+               show.legend=TRUE) +
+  scale_fill_manual(values = colors_vec) +
+  labs(fill = "Taxonomic Order") +
+  geom_tree(linewidth=0.2) +
+  theme(legend.key.size = unit(.3,"cm"),
+        legend.position = "bottom")
+order.tree 
+```
+
+Plot the Meta Data Tree
+```{r}
+meta.tree1 <- order.tree + new_scale_fill()
+
+meta.tree1b <- gheatmap(p = meta.tree1,
+           data = metaData_select[,"pr2_sample_type", drop = F],  # Add the heatmap
+           color = NULL, 
+           colnames_position = "top", 
+           colnames_angle = 90, 
+           colnames_offset_y = 0.1, 
+           hjust = 0, 
+           font.size = 2,
+           offset = 0,
+           width = .07) +
+  scale_fill_manual(values = c("isolate" = "#E2CD70", #uw$flag
+                               "culture" = "#5DB3DB",
+                               "environmental" = "#247F5B"), 
+                    guide = guide_legend(keywidth = 0.5, keyheight = 0.5, title = 'Sequence Source'),
+                    breaks = c("isolate", "culture", "environmental"),
+                    na.value = "white")  # Use the names of heatmap.colours for breaks
+
+meta.tree2 <- meta.tree1b + new_scale_fill()
+
+meta.tree2b <- gheatmap(meta.tree2, 
+                            data = metaData_select[,"environment_type", drop = F],
+                            color = NULL, 
+                            colnames_position = "top", 
+                            colnames_angle = 90, 
+                            colnames_offset_y = 1,
+                            hjust = 0, 
+                            font.size = 2,
+                            offset = 4,
+                            width = 0.07) +
+  scale_fill_manual(values = c("brackish" = "#8A6172",
+                     "freshwater" = "#69A2E4",
+                     "marine" = "#2D3F4A",
+                     "terrestrial" = "#94AA3D",
+                     "wastewater" = "#8F6D3F"),
+                guide = guide_legend(keywidth = 0.5, keyheight = 0.5, title = "Habitat"),
+                breaks = c("brackish", "freshwater", "marine", "terrestrial", "wastewater"),
+                na.value = "white")
+
+
+meta.tree3 <- meta.tree2b + new_scale_fill()
+
+meta.tree3b <- gheatmap(meta.tree3, 
+                            data = metaData_select[,"host_category", drop = F],
+                            color = NULL, 
+                            colnames_position = "top", 
+                            colnames_angle = 90, 
+                            colnames_offset_y = 1,
+                            hjust = 0, 
+                            font.size = 2,
+                            offset = 8,
+                            width = 0.07) +
+  scale_fill_manual(values = c("Annelids" = "#FFAABB",
+                               "Arachnids" = "#000000",
+                               "Bryozoa" = "#88CCEE",
+                               "Cnidaria" = "#CC6677",
+                               "Crustacean" = "#882255",
+                               "Insects" = "#332288",
+                               "Nematodes" = "#EFC519",
+                               "Fish" = "#0072B2",
+                               "Mammals" = "#D55E00",
+                               "Reptiles" = "#117733",
+                               "Apicomplexa" = "#F0E442",
+                               "Amoebozoa" = "#999933",
+                               "Ciliates" = "#DDDDDD",
+                               "Platyhelminthes" = "#997700",
+                               "Molluscs" = "brown"),
+                guide = guide_legend(keywidth = 0.5, keyheight = 0.5, title = "Host"),
+                breaks = c("Amoebozoa", "Annelids", "Apicomplexa", "Arachnids", "Bryozoa", "Ciliates", "Cnidaria", "Crustacean", "Fish", "Insects", "Mammals", "Molluscs", "Nematodes", "Platyhelminthes", "Reptiles"),
+                na.value = "white") 
+
+meta.tree4 <- meta.tree3b + new_scale_fill()
+
+meta.tree4b<- gheatmap(meta.tree4, 
+                            data = metaData_select[,"annotation_note", drop = F],
+                            color = NULL, 
+                            colnames_position = "top", 
+                            colnames_angle = 90, 
+                            colnames_offset_y = 1,
+                            hjust = 0, 
+                            font.size = 2,
+                            offset = 12,
+                            width = 0.07) +
+  scale_fill_manual(values = c("corrected" = "#831285",
+                               "improved" = "#EFC519"), #wacolor$skagit
+                guide = guide_legend(keywidth = 0.5, keyheight = 0.5, title = "Annotation note"),
+                breaks = c("corrected", "improved"),
+                na.value = "white") +
+  geom_cladelab(data=family.df,
+                mapping=aes(node=node, label=family),
+                fontsize = 2,
+                align = TRUE, 
+                offset = 18,
+                horizontal=TRUE,
+                angle=0)
+
+meta.tree4b
+```
+
+Save the figure
+```{r}
+ggsave("meta_tree_v4.svg", 
+       meta.tree4b)
+```
+
+# Generate a simpler Tree for talks
+```{r}
+order.tree.simp <- meta.tree4 +
+  geom_cladelab(data = order,
+    mapping = aes(node = node,
+                  label = type),
+    align = TRUE,
+    offset = 1,
+    barsize = .2,
+    fontsize = 2,
+    horizontal = FALSE) +
+  new_scale_fill() +
+  geom_point2(aes(subset = !isTip,
+                  fill = cut(bootstrap, c(0, 70, 90, 100))),
+              shape = 21,
+              size = .5,
+              stroke = 0.01) +
+  theme_tree() +
+  scale_fill_manual(values=c("white", "darkgrey", "black"),
+                    guide=guide_legend(keywidth = 0.5, keyheight = 0.5, title = "Bootstrap Support"),  
+                    breaks=c('(0,70]', '(70,90]', '(90,100]'), 
+                    labels=expression(BP < 70, 70 <= BP * " < 90", BP>=90)) +
+  geom_treescale(fontsize = 2, offset = 1)
+
+order.tree.simp
+```
+
+
+```{r}
+# save file
+ggsave("simp_tree.svg", 
+       order.tree.simp,
+       path = "C:/Users/XPS 13 9360/OneDrive - UBC/Conferences/BGSA 2025")
+
+ggsave("simp_tree.png", 
+       order.tree.simp,
+       path = "C:/Users/XPS 13 9360/OneDrive - UBC/Conferences/BGSA 2025")
+```

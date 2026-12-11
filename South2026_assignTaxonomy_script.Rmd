@@ -1,0 +1,395 @@
+---
+title: "assignTaxonomy_script"
+author: "Lilith South"
+date: "July 2024"
+output: html_document
+---
+  
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_knit$set(root.dir = 'C:/Users/south/OneDrive - UBC (1)/manuscripts/pr2/revisions/env_seqs')
+```
+
+## Setup:
+#### R Packages & Functions
+Install packages if needed
+```{r}
+#install phyloseq
+source("https://raw.githubusercontent.com/joey711/phyloseq/master/inst/scripts/installer.R",
+       local = TRUE)
+install_phyloseq(branch = "devel")
+install.packages("tidyverse")
+install.packages("phylotools")
+
+# download dada2
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+BiocManager::install("dada2", version = "3.23")
+```
+
+# Load required packages
+```{r}
+library(phyloseq)
+library(tidyverse)
+library(phylotools)
+library(dada2); packageVersion("dada2")
+library(Biostrings); packageVersion("Biostrings")
+library(ggplot2)
+library(stringr)
+library(wacolors)
+library(dplyr)
+library(seqinr)
+library(patchwork) # may not need anymore
+library(rentrez) # getting tax assigned by Dubuffet 
+library(taxplore)
+library(xml2)     # read_xml, xml_find_all, xml_text
+```
+
+# Curated PR2 dataset
+Trim the reference sequences
+  ->filter to 300 minimum length then trim to just V1-V3 using Geneious 
+    871 sequences in trimmed alignment
+```{r}
+# Read the reference fasta file
+pr2_V1V3_aligned <- "mic_refV1_530r_Nov16_2026.fasta"
+sequences <- read.fasta(pr2_V1V3_aligned)
+
+# Remove hyphens from the sequences
+pr2_V1V3_unaligned <- lapply(sequences, function(x) {
+  gsub("-", "", x) 
+})
+
+# Write the cleaned sequences to a new file
+write.fasta(pr2_V1V3_unaligned, names = names(sequences), file.out = "refV1V3_unaligned.fasta")
+
+# I need to generate a table that has the pr2 accession numbers as one column and the taxonomic information in another separated by ";" using the propagated_taxonomy.xlsx file
+# Read and save taxonomy file where I copied and pasted the accession number column and the taxonomy columns 
+tax <- read.table(file = "C:/Users/south/OneDrive - UBC (1)/manuscripts/pr2/revisions/mic_trees/annotationDec07_2026_4class.txt", 
+                  sep = "\t",
+                  header = TRUE)
+
+accession_tax <- unite(tax, "taxonomy", domain:species, sep = ";", remove = TRUE, na.rm = FALSE)
+accession_tax$taxonomy <- paste0(sub(";+$", "", accession_tax$taxonomy), ";")
+
+# Rename headers of FASTA file
+renamed <- rename.fasta(infile = "refV1V3_unaligned.fasta",
+             ref_table = accession_tax, 
+             outfile = "pr2_train_v1v3_renamed.fasta") 
+
+```
+
+Combine trimmed mic seqs with rest of the database
+```{r}
+# Read the FASTA files
+old_pr2_seqs <- readDNAStringSet("C:/Users/south/OneDrive - UBC (1)/manuscripts/pr2/revisions/env_seqs/oldpr2/pr2_version_5.1.1_SSU_dada2.fasta (1)/pr2_version_5.1.1_SSU_dada2.fasta (1)")   
+
+new_mic_seqs <- readDNAStringSet("pr2_train_v1v3_renamed.fasta")
+
+# Find sequences whose header contains "microsporid" (case-insensitive)
+keep <- !grepl("Microsporid", names(old_pr2_seqs), ignore.case = TRUE)
+
+# Subset and write out
+old_pr2_seqs_filtered <- old_pr2_seqs[keep]
+
+# Combine and write
+combined <- c(old_pr2_seqs_filtered, new_mic_seqs)
+writeXStringSet(combined, "C:/Users/south/OneDrive - UBC (1)/manuscripts/pr2/revisions/env_seqs/oldpr2/pr2_version_5.1.1_SSU_dada2.fasta (1)/new_pr2_all.fasta")
+```
+
+Import the Dubuffet et al. 2021 OTUs
+```{r}
+Dubuffet.seqs <- "Dubuffet_otus.fasta"
+seqs <- read.fasta(Dubuffet.seqs, as.string = TRUE)
+
+# Turn the list into a character vector of sequences
+seqs.vector <- toupper(unlist(seqs, use.names = FALSE))
+
+# Keep the OTU IDs separately so you can map results back
+seq_ids <- names(seqs)
+```
+
+Assign taxonomy & make krona chart
+# with updated pr2 (all seqs)
+```{r}
+taxa_assigned_pr2_all <- assignTaxonomy(seqs.vector, "C:/Users/south/OneDrive - UBC (1)/manuscripts/pr2/revisions/env_seqs/oldpr2/pr2_version_5.1.1_SSU_dada2.fasta (1)/new_pr2_all.fasta",
+                       tryRC = TRUE,
+                       multithread = FALSE)
+
+taxa.print_all <- taxa_assigned_pr2_all # Removing sequence rownames for display only
+rownames(taxa.print_all) <- NULL
+#Change the header names to domain, division, subdivision, class, order, family, genus, species 
+colnames(taxa.print_all) = c("domain", "supergroup", "division", "subdivision", "class", "order", "family", "genus", "species")
+
+#Remove the species column
+taxa.print_all <- taxa.print_all[, !colnames(taxa.print_all) %in% c("species"), drop = FALSE]
+
+#Save the file and edit where needed to remove redundancies (put NA for _X)
+write.csv(taxa.print_all, file = "pr2_all_tax_assigned.csv", row.names = TRUE, col.names = TRUE) 
+```
+
+```{r}
+#import the edited tax table back in
+tax.print.all_edit <- read.csv("pr2_all_tax_assigned_edit.csv")
+
+pr2_all_krona <- plot_krona(tax.print.all_edit, outfile = "pr2_all_krona.html")
+pr2_all_krona
+```
+
+
+# Run classification again, but with the old pr2 database
+1. In geneious, align the reference sequences from the PR2 database
+2. Trim the sequecnes to have the V1-V3 regions (V1 and 530r)
+3. Import the fasta file into R
+4. restructure the headers for Dada2 (; instead of |)
+```{r}
+# Read the reference fasta file
+old_pr2_V1V3_aligned <- "old_pr2_v1_530r_aligned.fasta"
+sequences <- read.fasta(old_pr2_V1V3_aligned)
+
+# Remove hyphens from the sequences, and replace the | with ;
+old_pr2_V1V3_unaligned <- lapply(sequences, function(x) x[x != "-"])
+names(old_pr2_V1V3_unaligned) <- gsub("|", ";", names(sequences), fixed = TRUE)
+names(old_pr2_V1V3_unaligned) <- sub("^[^;]*;\\s*", "", names(old_pr2_V1V3_unaligned)) # remove the information before the first semicolon (accession number)
+names(old_pr2_V1V3_unaligned) <- paste0(sub(";+$", "", names(old_pr2_V1V3_unaligned)), ";") # have the fasta headers end in ";"
+
+# Write the cleaned sequences to a new file
+write.fasta(old_pr2_V1V3_unaligned, names = names(old_pr2_V1V3_unaligned), file.out = "old_pr2_V1V3_unaligned.fasta") 
+
+  # I added these sequences to the .fasta file with other PR2 sequences pr2_version_5.1.1_SSU_dada2.fasta
+```
+
+assign taxonomy with the old pr2 database
+```{r}
+# Read the reference fasta file where trimmed sequecnes are added to the database (with Mic sequences removed)
+old_pr2_all <- "C:/Users/south/OneDrive - UBC (1)/manuscripts/pr2/revisions/env_seqs/oldpr2/pr2_version_5.1.1_SSU_dada2.fasta (1)/pr2_version_5.1.1_SSU_dada2.fasta (1)"
+
+taxa_assigned_old_pr2_all <- assignTaxonomy(seqs.vector, old_pr2_all,
+                       multithread = FALSE)
+
+old_all_taxa.print <- taxa_assigned_old_pr2_all # Removing sequence rownames for display only
+rownames(old_all_taxa.print) <- NULL
+#Change the header names to accession, domain, division, subdivision, class, order, family, genus, species 
+colnames(old_all_taxa.print) = c("domain", "supergroup", "division", "subdivision", "class", "order", "family", "genus", "species")
+
+#Remove the last column and species column
+old_all_taxa.print <- old_all_taxa.print[, !colnames(old_all_taxa.print) %in% c("species"), drop = FALSE]
+
+write.csv(taxa_assigned_old_pr2_all, file = "taxa_old_pr2_all.csv", row.names = TRUE, col.names = TRUE)
+```
+
+Krona Chart
+```{r}
+old_pr2_all_krona <- plot_krona(old_all_taxa.print, outfile = "old_pr2_all_krona.html")
+old_pr2_all_krona
+```
+
+
+# Sequence dataset from Dubuffet et al. 2021
+ - gather the OTUs (batch entrez), completed earlier
+ -They are annotated to taxonomy in the source note section in genbank
+```{r}
+# From new sequences (GenBank)
+Dubuffet.acc <- read.table("Dubuffet_otu_accessions.txt", header = FALSE)[[1]]  
+
+collapse_or_na <- function(x) if (length(x) == 0) NA_character_ else paste(unique(x), collapse = "; ")
+
+# parse
+xp <- function(node, path) xml_find_all(node, path) %>% xml_text()
+
+parse_gbseq <- function(node) {
+  src  <- "./GBSeq_feature-table/GBFeature[GBFeature_key='source']/GBFeature_quals/GBQualifier"
+  qual <- function(name) xp(node, sprintf("%s[GBQualifier_name='%s']/GBQualifier_value", src, name))
+
+  tibble(
+    accession = collapse_or_na(xp(node, "./GBSeq_primary-accession")),
+    gb_note = collapse_or_na(qual("note")) # where taxonomic information lives-before the last (third) ";"
+  )
+}
+ 
+fetch_chunk <- function(ids) {
+  Sys.sleep(0.5)  # stay under NCBI rate limits
+  entrez_fetch(db = "nuccore", id = ids, rettype = "gb", retmode = "xml") %>%
+    read_xml() %>%
+    xml_find_all("//GBSeq") %>%
+    map_dfr(parse_gbseq)
+}
+
+Dubuffet.tax <- Dubuffet.acc %>%
+  split(ceiling(seq_along(.) / 50)) %>%
+  map_dfr(possibly(fetch_chunk, otherwise = NULL), .progress = TRUE)
+
+Dubuffet.tax <- Dubuffet.tax %>% mutate(taxonomy = str_remove(gb_note, "\\s*PCR_primers=.*$")) # add taxonomy column based on the note
+
+#extract this taxonomy string into a table with "clade", "family", and "genus" columns
+Dubuffet.4krona <- Dubuffet.tax %>%
+  mutate(taxonomy = str_remove(taxonomy, ";\\s*$")) %>%   # drop the trailing ";"
+  separate(taxonomy,
+           into = c("clade", "family", "genus"),
+           sep = ";\\s*") %>%                              # split on ";" and any spaces after it
+  mutate(across(c(clade, family, genus), str_trim)) %>%
+  dplyr::select(clade, family, genus)
+
+# save the table
+write.csv(Dubuffet.4krona, file = "Dubuffet_tax.csv", row.names = TRUE, col.names = TRUE)
+```
+
+```{r}
+Du_krona <- plot_krona(Dubuffet.4krona, outfile = "Dubuffet_krona.html")
+Du_krona
+```
+
+# Curious to see how the Dubuffet et al. 2021 database fares
+```{r}
+taxa_assigned_Du <- assignTaxonomy(seqs.vector, "C:/Users/south/OneDrive - UBC (1)/Sequences/pr2_workshop/environmental_search/Chauvet_database/chauvet_ref_seqs_v1v3_renamed.fasta",
+                       minBoot = 50,
+                       multithread = FALSE)
+Du_class.print <- taxa_assigned_Du # Removing sequence rownames for display only
+rownames(Du_class.print) <- NULL
+
+#Remove the last column and species column
+Du_class.print <- Du_class.print[, 1:6]
+
+du_clas_krona <- plot_krona(Du_class.print, outfile = "du_class_krona.html")
+du_clas_krona
+#open in chrome and then save as an svg
+```
+
+# Classify the Microsporidian ASVs from metaPR2
+1. prepare the reference sequecnes 
+  a. V4
+```{r}
+# Read the reference fasta file
+mic_aligned_V4 <- "mic_aligned_V4.fasta"
+V4seqs <- read.fasta(mic_aligned_V4)
+
+# Remove hyphens from the sequences
+V4_unaligned <- lapply(V4seqs, function(x) {
+  gsub("-", "", x) 
+})
+
+# Write the cleaned sequences to a new file
+write.fasta(V4_unaligned, names = names(V4seqs), file.out = "refV4_unaligned.fasta")
+
+# I need to generate a table that has the pr2 accession numbers as one column and the taxonomic information in another separated by ";" using the propagated_taxonomy.xlsx file
+# Read and save taxonomy file where I copied and pasted the accession number column and the taxonomy columns 
+tax <- read.table(file = "annotation4class.txt", 
+                  sep = "\t",
+                  header = TRUE)
+
+accession_tax <- unite(tax, "taxonomy", domain:species, sep = ";", remove = TRUE, na.rm = FALSE)
+accession_tax$taxonomy <- paste0(sub(";+$", "", accession_tax$taxonomy), ";")
+
+# Rename headers of FASTA file, and then edit fasta file
+renamed <- rename.fasta(infile = "refV4_unaligned.fasta",
+             ref_table = accession_tax, 
+             outfile = "pr2_train_v4_renamed.fasta") 
+
+# Combine with other PR2 sequences
+mic_v4 <- readDNAStringSet("pr2_train_v4_renamed_edit.fasta")
+
+v4combined <- c(old_pr2_seqs_filtered, mic_v4)
+writeXStringSet(v4combined, "pr2_v4.fasta")
+```
+
+  b. V9
+```{r}
+# Read the reference fasta file
+mic_aligned_V9 <- "mic_aligned_V9.fasta"
+V9seqs <- read.fasta(mic_aligned_V9)
+
+# Remove hyphens from the sequences
+V9_unaligned <- lapply(V9seqs, function(x) {
+  gsub("-", "", x) 
+})
+
+# Write the cleaned sequences to a new file
+write.fasta(V9_unaligned, names = names(V9seqs), file.out = "refV9_unaligned.fasta")
+# Now combine with other pr2 seqs
+
+# Rename headers of FASTA file
+V9renamed <- rename.fasta(infile = "refV9_unaligned.fasta",
+             ref_table = accession_tax, 
+             outfile = "pr2_train_v9_renamed.fasta")
+
+# Combine with other PR2 sequences
+mic_v9 <- readDNAStringSet("pr2_train_v9_renamed_edit.fasta")
+
+v9combined <- c(old_pr2_seqs_filtered, mic_v9)
+writeXStringSet(v9combined, "pr2_v9.fasta")
+```
+
+2. Assign taxonomy of the metaPR2 microsporidian ASVs using DADA2
+  a. V4
+```{r}
+v4.seqs <- readDNAStringSet("sb_metabarcoding/V4/asv.fasta")
+
+# Turn the list into a character vector of sequences
+v4.seqs.vector <- as.character(v4.seqs, use.names = FALSE) 
+
+# Keep the OTU IDs separately so you can map results back
+v4.seq_ids <- names(v4.seqs)
+
+v4_assigned <- assignTaxonomy(v4.seqs.vector, "pr2_v4.fasta",
+                              multithread = FALSE)
+
+v4_just.mic_assigned <- assignTaxonomy(v4.seqs.vector, "pr2_train_v4_renamed_edit.fasta",
+                                       multithread = FALSE)
+```
+
+Process the tax table and save
+```{r}
+v4.taxa.print <- v4_assigned # Removing sequence rownames for display only
+rownames(v4.taxa.print) <- NULL
+
+v4.mic.tax.print <-v4_just.mic_assigned
+rownames(v4.mic.tax.print) <- NULL
+
+#Change the header names to domain, division, subdivision, class, order, family, genus, species 
+colnames(v4.taxa.print) = c("domain", "supergroup", "division", "subdivision", "class", "order", "family", "genus", "species")
+
+colnames(v4.mic.tax.print) = c("domain", "supergroup", "division", "subdivision", "class", "order", "family", "genus", "species")
+
+#Remove the species column
+v4.taxa.print <- v4.taxa.print[, !colnames(v4.taxa.print) %in% c("species"), drop = FALSE]
+v4.mic.tax.print <- v4.mic.tax.print[, !colnames(v4.mic.tax.print) %in% c("species"), drop = FALSE]
+
+write.csv(v4.taxa.print, file = "metapr2_v4_tax_assigned.csv", row.names = TRUE, col.names = TRUE) #I will change the NAs to show higher level taxonomic information in the phyloseq object below
+
+```
+  b. V9
+```{r}
+metapr2.v9.seqs <- "sb_metabarcoding/V9/asv.fasta"
+v9.seqs <- readDNAStringSet("sb_metabarcoding/V9/asv.fasta")
+
+# Turn the list into a character vector of sequences
+v9.seqs.vector <- as.character(v9.seqs, use.names = FALSE)
+
+# Keep the OTU IDs separately so you can map results back
+v9.seq_ids <- names(v9.seqs)
+
+v9_assigned <- assignTaxonomy(v9.seqs.vector, "pr2_v9.fasta",
+                              multithread = FALSE)
+
+v9_just.mic.assigned <- assignTaxonomy(v9.seqs.vector, "pr2_train_v9_renamed_edit.fasta",
+                              multithread = FALSE)
+```
+
+Process the tax table and save
+```{r}
+v9.taxa.print <- v9_assigned # Removing sequence rownames for display only
+rownames(v9.taxa.print) <- NULL
+
+v9.mic.tax.print <-v9_just.mic.assigned
+rownames(v9.mic.tax.print) <- NULL
+
+#Change the header names to domain, division, subdivision, class, order, family, genus, species 
+colnames(v9.taxa.print) = c("domain", "supergroup", "division", "subdivision", "class", "order", "family", "genus", "species")
+
+colnames(v9.mic.tax.print) = c("domain", "supergroup", "division", "subdivision", "class", "order", "family", "genus", "species")
+
+#Remove the species column
+v9.taxa.print <- v9.taxa.print[, !colnames(v9.taxa.print) %in% c("species"), drop = FALSE]
+v9.mic.tax.print <- v9.mic.tax.print[, !colnames(v9.mic.tax.print) %in% c("species"), drop = FALSE]
+
+write.csv(v9.taxa.print, file = "metapr2_v9_tax_assigned.csv", row.names = TRUE, col.names = TRUE) #I will change the NAs to show higher level taxonomic information in the phyloseq object below
+```

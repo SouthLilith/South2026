@@ -1,0 +1,61 @@
+﻿Tip_label,domain,supergroup,division,subdivision,class,order,family,genus,species,species_old,gb_host,pr2_sample_type,Annotation note,environment
+HM563061.1.1239_U,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_boweri,Mikrocytos_boweri,Crassostrea gigas,isolate,improved,marine
+KF297352.1.1393_U|TSAR|Rhizaria|Endomyxa-Ascetosporea|Mikrocytida|Mikrocytiidae|Mikrocytos|Mikrocytos_boweri,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_boweri,Mikrocytos_boweri,Ostrea lurida,isolate,,marine
+KF297353.1.1239_U,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_boweri,Mikrocytos_boweri,Ostrea lurida,isolate,,marine
+AF477623.1.1457_U,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_mackini,Mikrocytos_mackini,Ostrea edulis,isolate,,marine
+HM563060.1.1503_U|TSAR|Rhizaria|Endomyxa-Ascetosporea|Mikrocytida|Mikrocytiidae|Mikrocytos|Mikrocytos_mackini,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_mackini,Mikrocytos_mackini,Crassostrea gigas,isolate,,marine
+KP164508.1.980_U,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_mimicus,Mikrocytos_mimicus,Crassostrea gigas,isolate,,marine
+KF548044.1.1166_U|TSAR|Rhizaria|Endomyxa-Ascetosporea|Mikrocytida|Mikrocytiidae|Mikrocytos|Mikrocytos_sp.,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_mimicus,Mikrocytos_sp.,Ruditapes philippinarum,isolate,improved,marine
+KJ150292.1.1523_U|TSAR|Rhizaria|Endomyxa-Ascetosporea|Mikrocytida|Mikrocytiidae|Papamikrocytos|Paramikrocytos_canceri,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Papamikrocytos,Paramikrocytos_canceri,Paramikrocytos_canceri,Cancer pagurus,isolate,,marine
+OU725357,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Papamikrocytos,Paramikrocytos_canceri,,Cancer pagurus (edible crab),isolate,,marine
+OU725358.1.5437_U|Paramikrocytos,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Papamikrocytos,Paramikrocytos_canceri,,Cancer pagurus (edible crab),isolate,,marine
+OU725359,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Papamikrocytos,Paramikrocytos_canceri,,Cancer pagurus (edible crab),isolate,,marine
+OU725360,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Papamikrocytos,Paramikrocytos_canceri,,Cancer pagurus (edible crab),isolate,,marine
+DQ237912.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,Ostrea edulis,isolate,,marine
+KF548045.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,Ruditapes philippinarum,isolate,,marine
+KF548046.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,Ruditapes philippinarum,isolate,,marine
+KF548047.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,Ruditapes philippinarum,isolate,,marine
+KF548048.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,Ruditapes philippinarum,isolate,,marine
+KF548049,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,Ruditapes philippinarum,isolate,,marine
+KF548050.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,Ruditapes philippinarum,isolate,,marine
+KF548051,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp. Spain,,Ruditapes philippinarum,isolate,,marine
+KF548052,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp. Spain,,Ruditapes philippinarum,isolate,,marine
+KY923792,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923793,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923794,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923795,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923796,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923797,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923798,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923799,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923800,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923801,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923802,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923803,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923804,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_donaxi,,Donax trunculus,isolate,,marine
+KY923805,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_donaxi,,Donax trunculus,isolate,,marine
+KY923806,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_donaxi,,Donax trunculus,isolate,,marine
+KY923807.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_donaxi,,Donax trunculus,isolate,,marine
+KY923809,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+MT822487.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_mytilicoli,,Mytilicola intestinalis,isolate,,marine
+KJ150247.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,NA,environmental,,brackish
+KJ150244,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,NA,environmental,,brackish
+KJ150243,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,NA,environmental,,brackish
+KJ150245,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,NA,environmental,,freshwater
+KJ150246,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,NA,environmental,,freshwater
+KJ150241,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,Cancer pagurus,isolate,,marine
+KJ150242,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,Gibbula sp.,isolate,,marine
+KJ150250,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,copepod,isolate,improved,marine
+KJ150249,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,copepod,isolate,improved,marine
+KJ150248,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,NA,environmental,improved,marine
+KJ150251,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,Palaemon,isolate,improved,marine
+KY923806.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_donaxi,,Donax trunculus,isolate,,marine
+KY923804.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_donaxi,,Donax trunculus,isolate,,marine
+KY923796.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+KY923792.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_veneroides,,Donax trunculus,isolate,,marine
+MT000083.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytos,Mikrocytos_sp.,,,environmental,improved,marine
+MT000074.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,,environmental,,marine
+MT000076.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,,environmental,,marine
+MT000073.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Mikrocytiidae_X,Mikrocytiidae_X_sp.,,,environmental,,marine
+OU725360.1.958_U|Paramikrocytos,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Papamikrocytos,Paramikrocytos_canceri,,Cancer pagurus,isolete,,marine
+MT000095.1,Eukaryota,TSAR,Rhizaria,Cercozoa,Ascetosporea,Mikrocytida,Mikrocytiidae,Paramikrocytos,Paramikrocytos_sp.,,,environmental,improved,marine
