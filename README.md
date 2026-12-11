@@ -1,32 +1,36 @@
 # South2026
 Code and files accompanying the South et al. 2026 manuscript
 
-## Sequence .fasta files
+## Supplemental tables
 
-  mic_seqs.fasta \
-  Microsporidia and Rozella outgroup sequences
+  table_S1_mic_metadata.csv \
+  Curated metadata for microsporidian SSU sequences
 
-  mik_seqs.fasta \
-  Mikrocytid and outgroup sequences
+  table_S2_mik_metadata.csv \
+  Curated metadata for mikrocytid SSU sequences
 
-## Sequence metadata
+  table_S3_Dubuffet_OTU_classification.csv \
+  Dubuffet et al., 2021 OTUs classified using previous pr2 version, curated PR2, and the taxonomy assigned in Dubuffet et al., 2021
 
-  tableS1.csv \
-  Metadata for microsporidian SSU sequences
+  table_S4_metapr2_classification.csv \
+  Microsporidia and Rozellomycota Illumina amplicon ASVs from metaPR2 re-classifeid using the updated PR2 database
 
-  tableS2.csv \
-  Metadata for mikrocytid SSU sequences
+  table_S5_mic_pr2_metadata_complete.csv \
+  PR2 metadata from Microsporidia sequences
+
+  table_S6_pr2_Mikrocytida_metada_complete.csv \
+   PR2 metadata from mikrocytid sequences
 
 ## R Markdown documents containing scripts
 
-  analysis_of_database_metadata.Rmd \
+  South2026_analysis_of_database_metadata.Rmd \
   code for extracting metadata for each microsporida ssu sequence (vizualized in figure 3)
   
-  mic_tree_script.Rmd \
+  South2026_mic_tree_script.Rmd \
   detailed SSU tree (figure 1) and metadata tree (figure 3) for Microsporidia
 
-  assignTaxonomy_script.Rmd \
-  classification and analysis of experimental dataset using 3 separate reference databases (figure 2)
+  South2026_assignTaxonomy_script.Rmd \
+  classification and analysis of experimental dataset using 2 separate reference databases (figure 2)
 
-  mik_tree_viz.Rmd \
+  South2026_mik_tree_viz.Rmd \
   visualization for mikrocytid ssu tree (figure 4)
